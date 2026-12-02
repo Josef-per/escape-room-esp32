@@ -1,5 +1,5 @@
 import GameShell, { Peca } from "./GameShell";
-import { CORES, SEQUENCIA } from "../../data/boardGame";
+import { CORES, SEQUENCIA } from "../../data/fase3";
 
 // Fotos de partidas. A "trilha lendária" usa a SEQUENCIA; as outras são iscas.
 const PARTIDAS = [
@@ -13,13 +13,13 @@ const PARTIDAS = [
     id: "p2",
     titulo: "Primeira partida da Marina",
     legenda: "Ela errou duas posições e pediu revanche na hora.",
-    trilha: ["amarelo", "azul", "azul", "laranja"],
+    trilha: ["amarelo", "azul", "roxo", "laranja"],
   },
   {
     id: "p3",
     titulo: "Torneio da vizinhança",
     legenda: "Doze mesas, uma final disputada no desempate.",
-    trilha: ["verde", "vermelho", "amarelo", "azul"],
+    trilha: ["verde", "laranja", "amarelo", "azul"],
   },
   {
     id: "p4",
@@ -31,13 +31,13 @@ const PARTIDAS = [
     id: "p5",
     titulo: "Partida a dois",
     legenda: "Jogo rápido no intervalo do almoço.",
-    trilha: ["vermelho", "azul", "verde", "amarelo"],
+    trilha: ["laranja", "roxo", "verde", "amarelo"],
   },
   {
     id: "p6",
     titulo: "Teste com crianças",
     legenda: "Ganhou quem lembrou da cor do meio.",
-    trilha: ["vermelho", "azul", "amarelo", "azul"],
+    trilha: ["vermelho", "azul", "amarelo", "roxo"],
   },
 ];
 

@@ -1,20 +1,30 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useEsp32, SERIAL_SUPORTADO } from "./services/useESP32";
+import { SERIAL_SUPORTADO } from "./services/useESP32";
+
+import { useESP32Context, useBotaoESP32 } from "./context/ESP32Context";
+
 import "./css/App.css";
 
 const NOME_DO_JOGO = "A Sequência";
 const ROTA_DO_JOGO = "/Phase1";
 
-// Os botões físicos. Os ids são o que o ESP32 deve enviar (ou o número da posição,
-// começando em 0: 0 = laranja, 1 = azul, ...). Ajuste para as cores do seu painel.
+// Ao clicar em ENTRAR, manda START para o ESP32: o relógio de 5 minutos começa
+// e a sequência passa a ser conferida pelo painel.
+// Deixe false enquanto estiver só testando os botões (o painel continua
+// reportando cada aperto, mas sem relógio, buzzer ou penalidades).
+const INICIAR_JOGO_NO_ESP = false;
+
+// Os botões físicos. Os ids são os nomes que o ESP32 envia (BTN:vermelho, BTN:preto, ...).
+// A ordem define as teclas 1 a 6 no modo simulado.
 const BOTOES = [
-  { id: "laranja", nome: "Laranja", hex: "#ff7a1a" },
+  { id: "preto", nome: "Preto", hex: "#000000", textoAceso: "#ffffff" },
   { id: "azul", nome: "Azul", hex: "#2f7bff" },
   { id: "amarelo", nome: "Amarelo", hex: "#ffd23a" },
   { id: "verde", nome: "Verde", hex: "#2fd16b" },
-  { id: "roxo", nome: "Roxo", hex: "#9b5cf0" },
+  { id: "branco", nome: "Branco", hex: "#ffffff" },
   { id: "vermelho", nome: "Vermelho", hex: "#ff4040" },
+  { id: "cinza", nome: "Cinza", hex: "#898989" },
 ];
 
 // Sequência só do tutorial (não é a do jogo)
@@ -26,23 +36,6 @@ const ROTULO_ESTADO = {
   conectado: "CONECTADO",
   erro: "FALHA NA CONEXÃO",
 };
-
-// Aceita "vermelho", "5", {"botao":"vermelho"} ou {"botao":5}
-function lerBotao(mensagem) {
-  let valor = mensagem.trim().toLowerCase();
-  try {
-    const json = JSON.parse(valor);
-    if (json && typeof json === "object") {
-      valor = String(json.botao ?? json.button ?? json.cor ?? "").toLowerCase();
-    } else {
-      valor = String(json);
-    }
-  } catch {
-    // não era JSON, segue com o texto puro
-  }
-  if (/^\d+$/.test(valor)) return BOTOES[Number(valor)]?.id ?? null;
-  return BOTOES.some((b) => b.id === valor) ? valor : null;
-}
 
 function Janela({ id, titulo, children }) {
   return (
@@ -62,63 +55,65 @@ function Janela({ id, titulo, children }) {
 export default function LandingPage() {
   const navigate = useNavigate();
 
+  // Conexão, registro e comandos vêm do contexto (uma conexão para o site todo)
+  const {
+    estado,
+    painelPronto,
+    log,
+    conectar,
+    desconectar,
+    iniciarJogo,
+    registrar,
+  } = useESP32Context();
+
   const [simulado, setSimulado] = useState(false);
   const [progresso, setProgresso] = useState(0);
   const [aceso, setAceso] = useState(null);
-  const [log, setLog] = useState([
-    "> sistema iniciado",
-    "> aguardando conexão com o painel de botões",
-  ]);
   const temporizador = useRef(null);
 
   const concluido = progresso >= SEQUENCIA_TESTE.length;
 
-  function registrar(texto) {
-    setLog((atual) => [...atual, `> ${texto}`].slice(-8));
-  }
-
   function apertar(id) {
     const botao = BOTOES.find((b) => b.id === id);
     if (!botao) return;
+
+    const nome = botao.nome.toLowerCase();
 
     setAceso(id);
     clearTimeout(temporizador.current);
     temporizador.current = setTimeout(() => setAceso(null), 350);
 
     if (concluido) {
-      registrar(`botão ${botao.nome.toLowerCase()}`);
+      registrar(`botão ${nome}`);
+    } else if (id === "preto") {
+      // No jogo, o preto apaga o que foi digitado
+      setProgresso(0);
+      registrar("sequência apagada");
+    } else if (id === "branco") {
+      // O branco "envia"; o teste não usa, então só acende na tela
+      registrar("botão branco");
     } else if (id === SEQUENCIA_TESTE[progresso]) {
       setProgresso(progresso + 1);
-      registrar(`botão ${botao.nome.toLowerCase()}: correto`);
+      registrar(`botão ${nome}: correto`);
     } else {
       setProgresso(0);
-      registrar(`botão ${botao.nome.toLowerCase()}: errado, recomece`);
+      registrar(`botão ${nome}: errado, recomece`);
     }
   }
 
-  const { estado, conectar, desconectar } = useEsp32({
-    aoReceberMensagem: (mensagem) => {
-      const id = lerBotao(mensagem);
-      if (id) apertar(id);
-      else registrar("sinal desconhecido ignorado");
-    },
-    aoMudarEstado: (novo, detalhe) => {
-      registrar(
-        novo === "conectando"
-          ? "procurando o painel..."
-          : `${ROTULO_ESTADO[novo].toLowerCase()}${detalhe ? ` (${detalhe})` : ""}`
-      );
-    },
-  });
+  // Botões apertados no painel de verdade (as 4 cores + preto e branco)
+  useBotaoESP32(apertar, { controles: true });
 
   // No modo simulado, as teclas 1 a 6 funcionam como os botões
   useEffect(() => {
     if (!simulado) return undefined;
+
     function aoTeclar(evento) {
       if (evento.target instanceof HTMLInputElement) return;
       const botao = BOTOES[Number(evento.key) - 1];
       if (botao) apertar(botao.id);
     }
+
     window.addEventListener("keydown", aoTeclar);
     return () => window.removeEventListener("keydown", aoTeclar);
   });
@@ -129,6 +124,18 @@ export default function LandingPage() {
     setProgresso(0);
     registrar("teste reiniciado");
   }
+
+  async function entrar() {
+    if (INICIAR_JOGO_NO_ESP && estado === "conectado") {
+      await iniciarJogo();
+    }
+    navigate(ROTA_DO_JOGO);
+  }
+
+  const rotuloEstado =
+    estado === "conectado" && painelPronto
+      ? "PAINEL RECONHECIDO"
+      : ROTULO_ESTADO[estado];
 
   return (
     <div className="lp">
@@ -191,7 +198,7 @@ export default function LandingPage() {
 
           <p className={`lp-estado lp-estado--${estado}`} role="status">
             <span className="lp-led" aria-hidden="true" />
-            {ROTULO_ESTADO[estado]}
+            {rotuloEstado}
           </p>
 
           <div className="lp-console" aria-label="Registro do sistema" aria-live="polite">
@@ -220,9 +227,7 @@ export default function LandingPage() {
         </Janela>
 
         <Janela id="lp-teste" titulo="teste.exe">
-          <p className="lp-instrucao">
-            Aperte estes botões, nesta ordem:
-          </p>
+          <p className="lp-instrucao">Aperte estes botões, nesta ordem:</p>
 
           <ol className="lp-alvo" aria-label="Sequência do teste">
             {SEQUENCIA_TESTE.map((id, i) => {
@@ -249,7 +254,7 @@ export default function LandingPage() {
                 key={botao.id}
                 type="button"
                 className={`lp-botao${aceso === botao.id ? " lp-botao--aceso" : ""}`}
-                style={{ "--cor": botao.hex }}
+                style={{ "--cor": botao.hex, "--texto-aceso": botao.textoAceso }}
                 disabled={!simulado}
                 onClick={() => apertar(botao.id)}
               >
@@ -265,7 +270,11 @@ export default function LandingPage() {
           </p>
 
           {progresso > 0 && !concluido && (
-            <button type="button" className="lp-btn lp-btn--discreto" onClick={recomecarTeste}>
+            <button
+              type="button"
+              className="lp-btn lp-btn--discreto"
+              onClick={recomecarTeste}
+            >
               Recomeçar teste
             </button>
           )}
@@ -277,7 +286,7 @@ export default function LandingPage() {
           type="button"
           className="lp-entrar-botao"
           disabled={!concluido}
-          onClick={() => navigate(ROTA_DO_JOGO)}
+          onClick={entrar}
           aria-describedby="lp-entrar-aviso"
         >
           ENTRAR

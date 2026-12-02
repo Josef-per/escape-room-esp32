@@ -1,28 +1,19 @@
+import { useNavigate } from "react-router-dom";
+
+import CaixaSenha from "../../components/CaixaSenha";
+import {
+  CORES,
+  MAIS_VENDIDAS,
+  SENHA_FASE_2,
+  porCodigo,
+} from "../../data/fase2";
+
 import "./PaintStore.css";
 
-// Catálogo completo (a ordem aqui é "embaralhada" de propósito)
-const CORES = [
-  { codigo: "AR-014", nome: "Areia de Duna", hex: "#D9C2A0" },
-  { codigo: "VR-102", nome: "Vermelho Cereja", hex: "#C62D3A" },
-  { codigo: "CZ-240", nome: "Cinza Chumbo", hex: "#4A4F57" },
-  { codigo: "AZ-310", nome: "Azul Oceano", hex: "#1F5FA8" },
-  { codigo: "RS-058", nome: "Rosa Antigo", hex: "#D9A5A8" },
-  { codigo: "AM-077", nome: "Amarelo Milho", hex: "#F2C230" },
-  { codigo: "BR-001", nome: "Branco Gelo", hex: "#F1F3F2" },
-  { codigo: "TC-133", nome: "Terracota", hex: "#B8573A" },
-  { codigo: "VD-205", nome: "Verde Folha", hex: "#3E8E4E" },
-  { codigo: "LL-091", nome: "Lilás Névoa", hex: "#B9ABD1" },
-  { codigo: "MR-166", nome: "Marrom Café", hex: "#5B3A29" },
-  { codigo: "PT-999", nome: "Preto Grafite", hex: "#1E1F22" },
-];
-
-// A SEQUÊNCIA DO JOGO: a ordem do ranking "Mais vendidas" é a resposta.
-// Para mudar a sequência, é só trocar a ordem dos códigos aqui.
-const MAIS_VENDIDAS = ["VR-102", "AZ-310", "AM-077", "VD-205"];
-
-const porCodigo = (codigo) => CORES.find((c) => c.codigo === codigo);
+const PROXIMA_FASE = "/Phase3";
 
 export default function PaintStore() {
+  const navigate = useNavigate();
   const ranking = MAIS_VENDIDAS.map(porCodigo);
 
   return (
@@ -84,6 +75,12 @@ export default function PaintStore() {
       <footer className="ps-rodape">
         <p>Casa Pigmento · Atendimento de segunda a sábado, das 8h às 18h</p>
       </footer>
+
+      {/* Abre com o botão cinza do painel e confere a senha da fase 2 */}
+      <CaixaSenha
+        senha={SENHA_FASE_2}
+        aoAcertar={() => navigate(PROXIMA_FASE)}
+      />
     </div>
   );
 }

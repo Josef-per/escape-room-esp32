@@ -19,7 +19,7 @@ export default function BoardHome() {
             <li>30 minutos</li>
             <li>A partir de 8 anos</li>
           </ul>
-          <a className="bg-botao" href="/regras">
+          <a className="bg-botao" href="/Phase3-rules">
             Ler as regras
           </a>
         </div>

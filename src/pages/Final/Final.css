@@ -1,0 +1,306 @@
+/* Mesma paleta e efeitos da landing page (fósforo verde, linhas de monitor). */
+.fn {
+  --fundo: #060807;
+  --painel: #101512;
+  --painel-2: #171e1a;
+  --linha: #2b3a31;
+  --fosforo: #5dff7a;
+  --fosforo-suave: #9bd8a8;
+  --alerta: #ff4a4a;
+  --mono: "Cascadia Mono", "Lucida Console", ui-monospace, "Courier New", monospace;
+
+  position: relative;
+  min-height: 100vh;
+  padding: clamp(20px, 5vw, 56px) clamp(14px, 4vw, 40px) 64px;
+  background:
+    radial-gradient(ellipse at 50% 0%, #0f1f15 0%, transparent 60%),
+    var(--fundo);
+  color: var(--fosforo-suave);
+  font-family: var(--mono);
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+
+/* Linhas de monitor antigo por cima de tudo */
+.fn::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.22) 0,
+    rgba(0, 0, 0, 0.22) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  z-index: 50;
+}
+
+.fn *,
+.fn *::before,
+.fn *::after {
+  box-sizing: border-box;
+}
+
+.fn h1,
+.fn h2,
+.fn p {
+  margin: 0;
+}
+
+.fn button:focus-visible {
+  outline: 2px solid var(--fosforo);
+  outline-offset: 3px;
+}
+
+/* Topo */
+.fn-topo {
+  max-width: 860px;
+  margin: 0 auto 32px;
+}
+
+.fn-sala {
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+  color: var(--fosforo);
+  margin-bottom: 14px;
+  animation: fn-piscar 2.4s steps(1) infinite;
+}
+
+.fn-titulo {
+  font-size: clamp(2.4rem, 8vw, 4.6rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--fosforo);
+  text-shadow: 0 0 14px rgba(93, 255, 122, 0.45), 2px 0 rgba(255, 74, 74, 0.45),
+    -2px 0 rgba(47, 123, 255, 0.45);
+  animation: fn-tremer 6s infinite;
+}
+
+.fn-intro {
+  max-width: 56ch;
+  margin-top: 20px;
+  font-size: 1.02rem;
+}
+
+/* Janelas */
+.fn-janelas {
+  max-width: 860px;
+  margin: 0 auto;
+  display: grid;
+  gap: 28px;
+}
+
+.fn-janela {
+  background: var(--painel);
+  border: 1px solid var(--linha);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.6), 0 0 28px rgba(93, 255, 122, 0.06);
+  animation: fn-entrar 0.4s ease-out;
+}
+
+.fn-janela-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: linear-gradient(90deg, #26332b, #121915);
+  border-bottom: 1px solid var(--linha);
+}
+
+.fn-janela-barra h2 {
+  font-size: 0.85rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--fosforo);
+}
+
+.fn-janela-controles {
+  display: flex;
+  gap: 6px;
+}
+
+.fn-janela-controles i {
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--fosforo-suave);
+  opacity: 0.6;
+}
+
+.fn-janela-corpo {
+  padding: clamp(16px, 3vw, 26px);
+}
+
+/* Porta + terminal lado a lado */
+.fn-porta-area {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: clamp(20px, 4vw, 40px);
+  align-items: center;
+}
+
+/* A porta: uma folha que gira sobre a dobradiça e deixa a luz sair */
+.fn-porta {
+  position: relative;
+  width: 120px;
+  height: 190px;
+  border: 6px solid #26332b;
+  background: #040605;
+  perspective: 600px;
+  transition: box-shadow 1s ease-out;
+}
+
+.fn-porta-luz {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 65%,
+    #d4ffdc 0%,
+    var(--fosforo) 38%,
+    #0c3a1a 100%
+  );
+  opacity: 0.08;
+  transition: opacity 1s ease-out;
+}
+
+.fn-porta-folha {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #1c2620, #141b17);
+  border: 2px solid var(--linha);
+  transform-origin: left center;
+  transition: transform 1.2s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+/* Maçaneta */
+.fn-porta-folha::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--fosforo-suave);
+}
+
+.fn--aberta .fn-porta {
+  box-shadow: 0 0 60px rgba(93, 255, 122, 0.55);
+}
+
+.fn--aberta .fn-porta-luz {
+  opacity: 1;
+}
+
+.fn--aberta .fn-porta-folha {
+  transform: rotateY(-78deg);
+}
+
+/* Terminal */
+.fn-console {
+  background: #040605;
+  border: 1px solid var(--linha);
+  padding: 12px 14px;
+  min-height: 9.5em;
+  font-size: 0.85rem;
+}
+
+.fn-cursor {
+  display: inline-block;
+  color: var(--fosforo);
+  animation: fn-piscar 1s steps(1) infinite;
+}
+
+/* Créditos */
+.fn-creditos {
+  display: grid;
+  gap: 6px;
+}
+
+/* Botão e nota */
+.fn-final {
+  max-width: 860px;
+  margin: 40px auto 0;
+  animation: fn-entrar 0.4s ease-out;
+}
+
+.fn-botao {
+  font: inherit;
+  font-weight: 700;
+  font-size: 1.3rem;
+  letter-spacing: 0.3em;
+  padding: 18px 48px;
+  background: var(--fosforo);
+  color: #04120a;
+  border: 0;
+  cursor: pointer;
+  box-shadow: 0 0 24px rgba(93, 255, 122, 0.45);
+}
+
+.fn-botao:hover {
+  background: #8bff9f;
+}
+
+.fn-nota {
+  margin-top: 12px;
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+/* Animações */
+@keyframes fn-piscar {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+@keyframes fn-tremer {
+  0%,
+  92%,
+  100% {
+    transform: translateX(0);
+  }
+  94% {
+    transform: translateX(-3px);
+  }
+  96% {
+    transform: translateX(3px);
+  }
+  98% {
+    transform: translateX(-1px);
+  }
+}
+
+@keyframes fn-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (max-width: 560px) {
+  .fn-porta-area {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  .fn-console {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fn-sala,
+  .fn-titulo,
+  .fn-cursor,
+  .fn-janela,
+  .fn-final {
+    animation: none;
+  }
+  .fn-porta,
+  .fn-porta-luz,
+  .fn-porta-folha {
+    transition: none;
+  }
+}

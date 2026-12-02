@@ -1,10 +1,15 @@
+import { Link, useNavigate } from "react-router-dom";
+
+import CaixaSenha from "../../components/CaixaSenha";
+import { CORES, SENHA_FASE_3 } from "../../data/fase3";
+
 import "./BoardGame.css";
-import { CORES } from "../../data/boardGame";
 
-import { Link } from "react-router-dom";
+// Depois da fase 3, o jogador vai para a tela final.
+const PROXIMA_FASE = "/final";
 
-// Quando criar as rotas, troque os <a> por <Link to={pagina.to}> do react-router
-// e ajuste os caminhos abaixo para os que você usar.
+// Use sempre <Link> (e não <a href>) para navegar entre páginas do jogo:
+// o <a href> recarrega a página inteira e derruba a conexão com o ESP32.
 const PAGINAS = [
   { id: "home", to: "/Phase3", rotulo: "Início" },
   { id: "regras", to: "/Phase3-rules", rotulo: "Regras" },
@@ -25,6 +30,8 @@ export function Peca({ cor, tamanho = 28 }) {
 }
 
 export default function GameShell({ atual, children }) {
+  const navigate = useNavigate();
+
   return (
     <div className="bg">
       <header className="bg-topo">
@@ -47,6 +54,13 @@ export default function GameShell({ atual, children }) {
       <footer className="bg-rodape">
         <p>Mesa Quatro · Jogos de tabuleiro feitos para jogar em casa</p>
       </footer>
+
+      {/* Fica aqui porque o GameShell é usado pelas 3 páginas da fase 3:
+          abre com o botão cinza em qualquer uma delas. */}
+      <CaixaSenha
+        senha={SENHA_FASE_3}
+        aoAcertar={() => navigate(PROXIMA_FASE)}
+      />
     </div>
   );
 }

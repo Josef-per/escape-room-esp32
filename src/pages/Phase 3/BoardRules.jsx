@@ -1,5 +1,5 @@
 import GameShell, { Peca } from "./GameShell";
-import { CORES, ORDEM_DE_TURNOS } from "../../data/boardGame";
+import { CORES, ORDEM_DE_TURNOS } from "../../data/fase3";
 
 export default function BoardRules() {
   return (
