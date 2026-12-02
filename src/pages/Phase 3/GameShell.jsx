@@ -59,6 +59,7 @@ export default function GameShell({ atual, children }) {
           abre com o botão cinza em qualquer uma delas. */}
       <CaixaSenha
         senha={SENHA_FASE_3}
+        fase="fase3"
         aoAcertar={() => navigate(PROXIMA_FASE)}
       />
     </div>

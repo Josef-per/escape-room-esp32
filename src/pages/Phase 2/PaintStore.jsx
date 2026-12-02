@@ -79,6 +79,7 @@ export default function PaintStore() {
       {/* Abre com o botão cinza do painel e confere a senha da fase 2 */}
       <CaixaSenha
         senha={SENHA_FASE_2}
+        fase="fase2"
         aoAcertar={() => navigate(PROXIMA_FASE)}
       />
     </div>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { SERIAL_SUPORTADO } from "./services/useESP32";
+import { liberarAudio } from "./services/bipes";
 
 import { useESP32Context, useBotaoESP32 } from "./context/ESP32Context";
 
@@ -24,7 +25,6 @@ const BOTOES = [
   { id: "verde", nome: "Verde", hex: "#2fd16b" },
   { id: "branco", nome: "Branco", hex: "#ffffff" },
   { id: "vermelho", nome: "Vermelho", hex: "#ff4040" },
-  { id: "cinza", nome: "Cinza", hex: "#898989" },
 ];
 
 // Sequência só do tutorial (não é a do jogo)
@@ -126,6 +126,9 @@ export default function LandingPage() {
   }
 
   async function entrar() {
+    // O navegador só libera o som depois de um clique: é este
+    liberarAudio();
+
     if (INICIAR_JOGO_NO_ESP && estado === "conectado") {
       await iniciarJogo();
     }

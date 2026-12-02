@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 
 import { useEventoESP32 } from "../context/ESP32Context";
+import { PENALIDADE_ERRO_MS, penalizar, pararTemporizador } from "../services/temporizador";
 import { useSequencia } from "../services/useSequencia";
+import { useTemporizadorFase } from "../services/useTemporizadorFase";
 
 import "./CaixaSenha.css";
 
@@ -22,9 +24,14 @@ const TECLAS = [
   { nome: "Cinza", acao: "fechar", hex: "#8a8f8c" },
 ];
 
-function mensagemDeStatus(resultado, digitadas, total) {
+function mensagemDeStatus(resultado, digitadas, total, comPenalidade) {
   if (resultado === "acerto") return "Sequência correta. Acesso liberado.";
-  if (resultado === "erro") return "Sequência incorreta. Tente novamente.";
+
+  if (resultado === "erro") {
+    if (!comPenalidade) return "Sequência incorreta. Tente novamente.";
+    const minutos = PENALIDADE_ERRO_MS / 60000;
+    return `Sequência incorreta. -${minutos} ${minutos === 1 ? "minuto" : "minutos"}.`;
+  }
 
   if (resultado === "incompleta") {
     const faltam = total - digitadas.length;
@@ -37,7 +44,7 @@ function mensagemDeStatus(resultado, digitadas, total) {
 
 // A janela em si. Só existe enquanto a caixa está aberta: ao abrir ela começa
 // vazia e, enquanto estiver fechada, os botões coloridos não registram nada.
-function JanelaSenha({ senha, titulo, aoAcertar, aoErrar, aoFechar }) {
+function JanelaSenha({ senha, titulo, comPenalidade, aoAcertar, aoErrar, aoFechar }) {
   const [erros, setErros] = useState(0);
   const janelaRef = useRef(null);
 
@@ -132,7 +139,7 @@ function JanelaSenha({ senha, titulo, aoAcertar, aoErrar, aoFechar }) {
             role="status"
             aria-live="polite"
           >
-            &gt; {mensagemDeStatus(resultado, digitadas, senha.length)}
+            &gt; {mensagemDeStatus(resultado, digitadas, senha.length, comPenalidade)}
           </p>
 
           <ul className="cs-teclas" aria-label="Botões de controle">
@@ -165,12 +172,16 @@ function JanelaSenha({ senha, titulo, aoAcertar, aoErrar, aoFechar }) {
  *   <CaixaSenha senha={SENHA_FASE_1} aoAcertar={() => navigate("/Phase2")} />
  *
  * senha: array de cores, ex.: ["vermelho", "verde", "amarelo"]
+ * fase: nome da fase (ex.: "fase1"). Liga o relógio de 3 minutos: cada senha
+ *   errada tira 1 minuto e, quando o tempo acaba, vai para a tela de derrota.
+ *   Sem esta prop, não há relógio.
  * aoAcertar(): chamada depois de mostrar "sequência correta"
  * aoErrar(tentativa): chamada a cada sequência completa e errada
  * titulo: texto da barra da janela
  */
 export default function CaixaSenha({
   senha,
+  fase,
   aoAcertar,
   aoErrar,
   titulo = "senha.exe",
@@ -181,6 +192,9 @@ export default function CaixaSenha({
 
   useEffect(() => () => clearTimeout(temporizador.current), []);
 
+  // Relógio da fase: começa ao abrir a página e leva à derrota se acabar
+  useTemporizadorFase(fase);
+
   // O cinza abre e fecha a caixa (menos depois de acertar, para não cancelar a saída)
   useEventoESP32("BTN", (botao) => {
     if (botao.toLowerCase() === "cinza" && !vencida) {
@@ -189,6 +203,8 @@ export default function CaixaSenha({
   });
 
   function tratarAcerto() {
+    // Para o relógio na hora, para o tempo não acabar durante o "sequência correta"
+    if (fase) pararTemporizador();
     setVencida(true);
     temporizador.current = setTimeout(() => {
       setVencida(false);
@@ -197,14 +213,20 @@ export default function CaixaSenha({
     }, ATRASO_ACERTO_MS);
   }
 
+  function tratarErro(tentativa) {
+    if (fase) penalizar();
+    aoErrar?.(tentativa);
+  }
+
   if (!aberta) return null;
 
   return (
     <JanelaSenha
       senha={senha}
       titulo={titulo}
+      comPenalidade={Boolean(fase)}
       aoAcertar={tratarAcerto}
-      aoErrar={aoErrar}
+      aoErrar={tratarErro}
       aoFechar={() => {
         if (!vencida) setAberta(false);
       }}

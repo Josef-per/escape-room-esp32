@@ -133,6 +133,7 @@ export default function BloggerStart({ aoEntrar, aoCriarBlog }) {
           Para uma penalidade em sequência errada, use a prop aoErrar. */}
       <CaixaSenha
         senha={SENHA_FASE_1}
+        fase="fase1"
         aoAcertar={() => navigate(PROXIMA_FASE)}
       />
     </div>
